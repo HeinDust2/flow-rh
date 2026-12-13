@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>ERP RH - Gestão de Colaboradores</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
+    .container { max-width: 1050px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    
+    .topbar { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 18px; }
+    h1 { margin: 0; color: #1e293b; font-size: 22px; }
+    .btn-sair { background: #64748b; color: white; border: none; padding: 7px 14px; border-radius: 5px; cursor: pointer; font-size: 13px; font-weight: 600; }
+    .btn-sair:hover { background: #475569; }
+    
+    .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 15px; }
+    .form-group { display: flex; flex-direction: column; }
+    label { font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #475569; }
+    input, select { padding: 9px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 14px; }
+    input:focus, select:focus { outline: none; border-color: #2563eb; }
+    
+    .form-actions { display: flex; gap: 10px; }
+    button.btn-salvar { background-color: #2563eb; color: white; border: none; padding: 11px 20px; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 14px; }
+    button.btn-salvar:hover { background-color: #1d4ed8; }
+    button.btn-cancelar { background-color: #94a3b8; color: white; border: none; padding: 11px 16px; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 14px; display: none; }
+    button.btn-cancelar:hover { background-color: #64748b; }
+
+    /* Barra de Pesquisa e Filtros */
+    .filtros-bar { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-top: 28px; padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; }
+    
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid #e2e8f0; font-size: 13.5px; }
+    th { background-color: #f8fafc; color: #475569; font-weight: 600; }
+    
+    .badge { padding: 3px 8px; border-radius: 12px; font-size: 11.5px; font-weight: 600; }
+    .status-Ativo { background: #dcfce7; color: #166534; }
+    .status-Férias { background: #fef9c3; color: #854d0e; }
+    .status-Inativo { background: #fee2e2; color: #991b1b; }
+
+    .acoes { display: flex; gap: 6px; }
+    .btn-editar { background: #f59e0b; color: white; border: none; padding: 5px 9px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+    .btn-editar:hover { background: #d97706; }
+    .btn-excluir { background: #ef4444; color: white; border: none; padding: 5px 9px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+    .btn-excluir:hover { background: #dc2626; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="topbar">
+    <h1 id="tituloForm">Cadastro de Colaboradores</h1>
+    <button type="button" class="btn-sair" onclick="window.apiRH.fazerLogout()">Sair</button>
+  </div>
+  
+  <form id="formColaborador">
+    <input type="hidden" id="colabId">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Nome Completo *</label>
+        <input type="text" id="nome" required placeholder="Ex: Ana Silva">
+      </div>
+      <div class="form-group">
+        <label>CPF *</label>
+        <input type="text" id="cpf" required placeholder="000.000.000-00">
+      </div>
+      <div class="form-group">
+        <label>E-mail Corporativo *</label>
+        <input type="email" id="email" required placeholder="ana.silva@empresa.com">
+      </div>
+      <div class="form-group">
+        <label>Telefone / WhatsApp</label>
+        <input type="text" id="telefone" placeholder="(11) 99999-9999">
+      </div>
+      <div class="form-group">
+        <label>Cargo *</label>
+        <input type="text" id="cargo" required placeholder="Ex: Analista de RH">
+      </div>
+      <div class="form-group">
+        <label>Departamento</label>
+        <select id="departamento">
+          <option value="Administrativo">Administrativo</option>
+          <option value="Tecnologia">Tecnologia</option>
+          <option value="Comercial">Comercial</option>
+          <option value="Operações">Operações</option>
+          <option value="RH">Recursos Humanos</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Tipo de Contrato</label>
+        <select id="contrato">
+          <option value="CLT">CLT</option>
+          <option value="PJ">PJ</option>
+          <option value="Estágio">Estágio</option>
+          <option value="Temporário">Temporário</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Data de Admissão *</label>
+        <input type="date" id="admissao" required>
+      </div>
+      <div class="form-group">
+        <label>Salário Base (R$) *</label>
+        <input type="number" step="0.01" id="salario" required placeholder="3500.00">
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="status">
+          <option value="Ativo">Ativo</option>
+          <option value="Férias">Férias</option>
+          <option value="Inativo">Inativo</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-salvar" id="btnSalvar">Cadastrar Colaborador</button>
+      <button type="button" class="btn-cancelar" id="btnCancelar" onclick="cancelarEdicao()">Cancelar Edição</button>
+    </div>
+  </form>
+
+  <!-- Filtros de Pesquisa -->
+  <div class="filtros-bar">
+    <input type="text" id="buscaTexto" placeholder="Pesquisar por nome, CPF, e-mail ou cargo...">
+    <select id="filtroDepto">
+      <option value="">Todos os Departamentos</option>
+      <option value="Administrativo">Administrativo</option>
+      <option value="Tecnologia">Tecnologia</option>
+      <option value="Comercial">Comercial</option>
+      <option value="Operações">Operações</option>
+      <option value="RH">Recursos Humanos</option>
+    </select>
+    <select id="filtroStatus">
+      <option value="">Todos os Status</option>
+      <option value="Ativo">Ativo</option>
+      <option value="Férias">Férias</option>
+      <option value="Inativo">Inativo</option>
+    </select>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Colaborador</th>
+        <th>Contato</th>
+        <th>Cargo / Depto</th>
+        <th>Contrato / Admissão</th>
+        <th>Salário</th>
+        <th>Status</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody id="tabelaCorpo"></tbody>
+  </table>
+</div>
+
+<script>
+  let todosColaboradores = [];
+
+  const form = document.getElementById('formColaborador');
+  const tabelaCorpo = document.getElementById('tabelaCorpo');
+  const buscaTexto = document.getElementById('buscaTexto');
+  const filtroDepto = document.getElementById('filtroDepto');
+  const filtroStatus = document.getElementById('filtroStatus');
+
+  async function carregarTabela() {
+    todosColaboradores = await window.apiRH.listarColaboradores();
+    aplicarFiltros();
+  }
+
+  function aplicarFiltros() {
+    const termo = buscaTexto.value.toLowerCase().trim();
+    const depto = filtroDepto.value;
+    const status = filtroStatus.value;
+
+    const filtrados = todosColaboradores.filter(c => {
+      const matchTexto =
+        c.nome.toLowerCase().includes(termo) ||
+        c.cpf.toLowerCase().includes(termo) ||
+        (c.email || '').toLowerCase().includes(termo) ||
+        c.cargo.toLowerCase().includes(termo);
+
+      const matchDepto = !depto || c.departamento === depto;
+      const matchStatus = !status || (c.status || 'Ativo') === status;
+
+      return matchTexto && matchDepto && matchStatus;
+    });
+
+    renderizarTabela(filtrados);
+  }
+
+  function renderizarTabela(lista) {
+    tabelaCorpo.innerHTML = '';
+    if (lista.length === 0) {
+      tabelaCorpo.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#64748b;">Nenhum colaborador encontrado.</td></tr>';
+      return;
+    }
+
+    lista.forEach(colab => {
+      const statusAtual = colab.status || 'Ativo';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${colab.nome}</strong><br><small style="color:#64748b">${colab.cpf}</small></td>
+        <td>${colab.email || '-'}<br><small style="color:#64748b">${colab.telefone || ''}</small></td>
+        <td>${colab.cargo}<br><small style="color:#64748b">${colab.departamento}</small></td>
+        <td>${colab.contrato || 'CLT'}<br><small style="color:#64748b">${colab.admissao.split('-').reverse().join('/')}</small></td>
+        <td>R$ ${parseFloat(colab.salario).toFixed(2)}</td>
+        <td><span class="badge status-${statusAtual}">${statusAtual}</span></td>
+        <td>
+          <div class="acoes">
+            <button type="button" class="btn-editar" onclick="prepararEdicao(${colab.id})">Editar</button>
+            <button type="button" class="btn-excluir" onclick="remover(${colab.id})">Excluir</button>
+          </div>
+        </td>
+      `;
+      tabelaCorpo.appendChild(tr);
+    });
+  }
+
+  function prepararEdicao(id) {
+    const colab = todosColaboradores.find(c => c.id === id);
+    if (!colab) return;
+
+    document.getElementById('colabId').value = colab.id;
+    document.getElementById('nome').value = colab.nome;
+    document.getElementById('cpf').value = colab.cpf;
+    document.getElementById('email').value = colab.email || '';
+    document.getElementById('telefone').value = colab.telefone || '';
+    document.getElementById('cargo').value = colab.cargo;
+    document.getElementById('departamento').value = colab.departamento;
+    document.getElementById('contrato').value = colab.contrato || 'CLT';
+    document.getElementById('admissao').value = colab.admissao;
+    document.getElementById('salario').value = colab.salario;
+    document.getElementById('status').value = colab.status || 'Ativo';
+
+    document.getElementById('tituloForm').textContent = 'Editando Colaborador';
+    document.getElementById('btnSalvar').textContent = 'Salvar Alterações';
+    document.getElementById('btnCancelar').style.display = 'inline-block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function cancelarEdicao() {
+    form.reset();
+    document.getElementById('colabId').value = '';
+    document.getElementById('tituloForm').textContent = 'Cadastro de Colaboradores';
+    document.getElementById('btnSalvar').textContent = 'Cadastrar Colaborador';
+    document.getElementById('btnCancelar').style.display = 'none';
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const idEdicao = document.getElementById('colabId').value;
+
+    const dados = {
+      nome: document.getElementById('nome').value,
+      cpf: document.getElementById('cpf').value,
+      email: document.getElementById('email').value,
+      telefone: document.getElementById('telefone').value,
+      cargo: document.getElementById('cargo').value,
+      departamento: document.getElementById('departamento').value,
+      contrato: document.getElementById('contrato').value,
+      admissao: document.getElementById('admissao').value,
+      salario: document.getElementById('salario').value,
+      status: document.getElementById('status').value
+    };
+
+    if (idEdicao) {
+      dados.id = Number(idEdicao);
+      todosColaboradores = await window.apiRH.atualizarColaborador(dados);
+      cancelarEdicao();
+    } else {
+      todosColaboradores = await window.apiRH.salvarColaborador(dados);
+      form.reset();
+    }
+
+    aplicarFiltros();
+  });
+
+  async function remover(id) {
+    if (confirm('Deseja realmente remover este colaborador?')) {
+      todosColaboradores = await window.apiRH.excluirColaborador(id);
+      if (Number(document.getElementById('colabId').value) === id) {
+        cancelarEdicao();
+      }
+      aplicarFiltros();
+    }
+  }
+
+  buscaTexto.addEventListener('input', aplicarFiltros);
+  filtroDepto.addEventListener('change', aplicarFiltros);
+  filtroStatus.addEventListener('change', aplicarFiltros);
+
+  carregarTabela();
+</script>
+
+</body>
+</html>

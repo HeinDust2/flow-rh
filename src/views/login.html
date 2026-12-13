@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>ERP RH - Acesso ao Sistema</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body { background-color: #0f172a; margin: 0; height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .login-card { background: #fff; padding: 35px; border-radius: 10px; width: 100%; max-width: 380px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+    h2 { margin: 0 0 8px; color: #1e293b; text-align: center; }
+    p.sub { margin: 0 0 25px; color: #64748b; font-size: 13px; text-align: center; }
+    .form-group { margin-bottom: 15px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+    input:focus { outline: none; border-color: #2563eb; }
+    button { width: 100%; background: #2563eb; color: #fff; border: none; padding: 12px; border-radius: 6px; font-weight: 600; cursor: pointer; margin-top: 10px; font-size: 15px; }
+    button:hover { background: #1d4ed8; }
+    .erro { color: #dc2626; font-size: 13px; margin-top: 12px; text-align: center; min-height: 18px; }
+  </style>
+</head>
+<body>
+
+<div class="login-card">
+  <h2>ERP RH</h2>
+  <p class="sub">Identifique-se para acessar o painel</p>
+  
+  <form id="formLogin">
+    <div class="form-group">
+      <label>Usuário</label>
+      <input type="text" id="usuario" required placeholder="admin" autofocus>
+    </div>
+    <div class="form-group">
+      <label>Senha</label>
+      <input type="password" id="senha" required placeholder="123">
+    </div>
+    <button type="submit">Entrar</button>
+    <div class="erro" id="msgErro"></div>
+  </form>
+</div>
+
+<script>
+  const formLogin = document.getElementById('formLogin');
+  const msgErro = document.getElementById('msgErro');
+
+  formLogin.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msgErro.textContent = '';
+    
+    const usuario = document.getElementById('usuario').value.trim();
+    const senha = document.getElementById('senha').value;
+
+    const resposta = await window.apiRH.fazerLogin({ usuario, senha });
+    if (!resposta.sucesso) {
+      msgErro.textContent = resposta.mensagem;
+    }
+  });
+</script>
+
+</body>
+</html>

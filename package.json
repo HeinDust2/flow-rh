@@ -1,0 +1,52 @@
+{
+  "name": "flow-rh",
+  "version": "1.0.0",
+  "description": "Flow-RH — Sistema de Gestão de Pessoas e RH",
+  "desktopName": "Flow-RH",
+  "homepage": "https://empresa.com.br/flow-rh",
+  "author": {
+    "name": "Sua Empresa",
+    "email": "contato@empresa.com.br"
+  },
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win",
+    "build:linux": "electron-builder --linux",
+    "build:all": "electron-builder -wl"
+  },
+  "build": {
+    "appId": "com.empresa.flowrh",
+    "productName": "Flow-RH",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "category": "Office",
+      "syncDesktopName": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^26.18.0"
+  }
+}
