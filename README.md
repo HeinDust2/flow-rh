@@ -1,25 +1,46 @@
-# Vault-File
+# Flow RH
 
-Cofre de documentos em Electron (HTML, CSS e JS): arquivar, assinar, abrir processos e buscar dentro dos arquivos.
+Listema para cadastrar e consultar colaboradores de forma simples e centralizada. Registra dados essenciais (nome, CPF, e-mail, cargo, salário e data de admissão), com listagem e busca rápida. Em evolução para incluir folha de pagamento, cálculo de descontos e controle de horas, com possibilidade de integração a outros sistemas.
 
-## Como rodar
+## Funcionalidades atuais
+
+- Cadastro completo de colaboradores: nome completo, CPF, e-mail, cargo, salário, data de admissão e demais dados relevantes.
+- Listagem de todos os colaboradores cadastrados.
+- Busca rápida para localizar qualquer colaborador já existente.
+
+## Próximas implementações
+
+- Folha de pagamento
+- Cálculo de descontos
+- Controle de horas registradas
+
+## Integrações
+
+Por ter uma arquitetura flexível, o Flow RH pode ser integrado a outros sistemas e ecossistemas, crescendo conforme as necessidades da empresa.
+
+## Como executar
+
+Pré-requisito: ter o [Node.js](https://nodejs.org/) instalado.
+
 ```bash
 npm install
 npm start
 ```
-Para gerar instalador: `npm run dist`.
 
-## Onde ficam os dados
-Na pasta de dados do app (`~/.config/Vault-File` no Linux, `%APPDATA%\Vault-File` no Windows):
-- `vault/<usuário>/` — arquivos arquivados (movidos do local original)
-- `data/*.json` — usuários, documentos, assinaturas e processos (sem banco de dados)
-- `data/index/` — texto extraído para a busca
+Para gerar o instalador:
 
-## Recursos
-- Login e criação de usuários (senha com scrypt + salt)
-- Arquivar: move o arquivo para o cofre; cada usuário vê só a sua lista
-- Assinar: usa os dados do cadastro + assinatura desenhada no Perfil; guarda o hash SHA-256 e mostra se o arquivo continua íntegro
-- Processos: número automático, anexos, etapas, tramitação entre usuários, despachos e histórico
-- Busca: ignora maiúsculas e acentos; por palavras (no mesmo trecho) ou frase exata; indexa PDF e arquivos de texto
+```bash
+npm run dist
+```
 
-A assinatura é fictícia e não tem validade jurídica.
+## Aviso
+
+Este projeto foi desenvolvido **apenas para fins educacionais e demonstrativos**, como parte do meu portfólio e para apresentação em entrevistas. Não é um produto comercial e precisa de ajustes para funcionamento em ambiente de produção.
+
+Todos os dados exibidos no sistema (nomes, CPFs, salários etc.) são **fictícios**.
+
+Caso tenha interesse em uma versão do sistema, entre em contato com o desenvolvedor:
+
+## Licença
+
+Todos os direitos reservados.
